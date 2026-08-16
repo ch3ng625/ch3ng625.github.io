@@ -164,8 +164,54 @@
 {{ "" }}
 {%- if include.output %}
 <span class="custom-output">{{ include.output | strip }}</span>
+{{ "" }}
 {%- endif %}
 
+{%- elsif _type == "fake" -%}
+
+{%- assign _linux_char = "$" -%}
+{%- if _user == "root" -%}
+{%- assign _linux_char = "#" -%}
+{%- endif -%}
+
+<span class="linux-prompt"><span class="linux-user">{{ _user }}@{{ _host }}</span>:<span class="linux-path">{{ _path }}</span><span class="linux-char">{{ _linux_char }}</span></span> <span class="linux-bash">{{ include.command }}</span>
 {{ "" }}
+{%- if include.output %}
+<span class="linux-output">{{ include.output | strip }}</span>
+{{ "" }}
+{%- endif -%}
+
+<style>
+.linux-prompt,
+.linux-user,
+.linux-path,
+.linux-char  { color: #4ce64c; font-weight: bold; }
+.linux-output { color: #f0e6d3; }
+.linux-bash   { color: #f0e6d3; }
+.linux-tok-bin  { color: #57c7ff; }
+.linux-tok-flag { color: #5af78e; }
+.linux-tok-num  { color: #f0e6d3; }
+.linux-tok-str  { color: #f3f99d; }
+.linux-tok-arg  { color: #f0e6d3; }
+</style>
+<script>
+(function () {
+  document.querySelectorAll('.linux-bash').forEach(function (el) {
+    var tokens = el.textContent.match(/"[^"]*"|'[^']*'|[^\s]+|\s+/g) || [];
+    var first = true;
+    el.innerHTML = tokens.map(function (tok) {
+      if (/^\s+$/.test(tok)) return tok;
+      var cls;
+      if (first)                                { cls = 'linux-tok-bin';  first = false; }
+      else if (/^--?[\w-]+/.test(tok))          { cls = 'linux-tok-flag'; }
+      else if (/^["']/.test(tok))               { cls = 'linux-tok-str';  }
+      else if (/^\d+\.\d+\.\d+\.\d+/.test(tok)) { cls = 'linux-tok-num'; }
+      else if (/^[\d.]+$/.test(tok))            { cls = 'linux-tok-num';  }
+      else                                      { cls = 'linux-tok-arg';  }
+      return '<span class="' + cls + '">' + tok + '</span>';
+    }).join('');
+  });
+})();
+</script>
 
 {%- endif -%}
