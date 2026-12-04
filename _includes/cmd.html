@@ -18,8 +18,13 @@
 
 {%- if _type == "kali" -%}
 
+{%- assign _linux_char = "$" -%}
+{%- if _user == "root" -%}
+{%- assign _linux_char = "#" -%}
+{%- endif -%}
+
 <span class="kali-top">┌──(<span class="kali-user">{{ _user }}㉿{{ _host }}</span>)-[<span class="kali-path">{{ _path }}</span>]</span>
-<span class="kali-bottom">└─<span class="kali-char">$</span></span> <span class="cmd-bash">{{ include.command }}</span>
+<span class="kali-bottom">└─<span class="kali-char">{{ _linux_char }}</span></span> <span class="cmd-bash">{{ include.command }}</span>
 {%- if include.output %}
 <span class="cmd-output">{{ include.output }}</span>
 {%- endif -%}
